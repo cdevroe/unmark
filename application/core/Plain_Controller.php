@@ -364,14 +364,14 @@ class Plain_Controller extends CI_Controller
         // If API call, get the user id
         if (self::isAPI() === true && ! empty($this->user_token) && empty($this->user_id)) {
             $this->load->model('users_model', 'user');
-            $user = $this->user->read("users.user_token = '" . $this->user_token . "'", 1, 1);
-            $this->user_id      = (isset($user->user_id)) ? $user->user_id : $this->user_id;
+            $user = $this->user->read('users.user_token = ' . $this->db->escape($this->user_token), 1, 1);
+            $this->user_id      = (isset($user->user_id)) ? (int) $user->user_id : $this->user_id;
             $this->user_admin   = (isset($user->admin) && ! empty($user->admin)) ? true : $this->user_admin;
             $this->current_user = $user;
         }
 
         // User ID & admin
-        $this->user_id       = (isset($user_session['user_id']) && ! empty($user_session['user_id'])) ? $user_session['user_id'] : $this->user_id;
+        $this->user_id       = (isset($user_session['user_id']) && ! empty($user_session['user_id'])) ? (int) $user_session['user_id'] : $this->user_id;
         $this->user_admin    = (isset($user_session['admin']) && ! empty($user_session['admin'])) ? true : $this->user_admin;
         $this->logged_in     = (isset($this->session)) ? $this->session->userdata('logged_in') : false;
         $this->current_user  = (! empty($user_session)) ? $user_session : $this->current_user;
@@ -576,7 +576,7 @@ class Plain_Controller extends CI_Controller
         $this->session->set_userdata('user', $user_array);
 
         // Set user id and token
-        $this->user_id    = (isset($user->user_id)) ? $user->user_id : $this->user_id;
+        $this->user_id    = (isset($user->user_id)) ? (int) $user->user_id : $this->user_id;
         $this->user_token = (isset($user->user_token)) ? $user->user_token : $this->user_token;
     }
 

@@ -225,13 +225,24 @@ class Marks extends Plain_Controller
         parent::redirectIfWebView();
 
         // Figure correct way to handle if no mark id
-        if (empty($mark_id) || ! is_numeric($mark_id)) {
+        if (filter_var($mark_id, FILTER_VALIDATE_INT, array('options' => array('min_range' => 1))) === false) {
             header('Location: /');
             exit;
         }
 
         // Check for CSRF
         if ($this->csrf_valid === true) {
+
+            // Authorize before reading or modifying tags, including tag-only edits.
+            $mark_id = (int) $mark_id;
+            $where = 'users_to_marks.user_id = ' . (int) $this->user_id
+                . ' AND users_to_marks.users_to_mark_id = ' . $mark_id
+                . ' AND users_to_marks.active = 1';
+            $mark = $this->user_marks->readComplete($where);
+            if ($mark === false) {
+                $this->data['errors'] = formatErrors(4);
+                return $this->renderJSON();
+            }
 
             // Figure what options to send for update
             $options = array();
@@ -273,11 +284,10 @@ class Marks extends Plain_Controller
                 parent::addTags($tags, $mark_id);
             }
 
-            if ( isset($options) && count($options) > 0) {
-                // Update users_to_marks record
-                $mark = $this->user_marks->update("users_to_marks.user_id = '" . $this->user_id . "' AND users_to_marks.users_to_mark_id = '" . $mark_id . "'", $options);
-            } else {
-                $mark = $this->user_marks->readComplete($mark_id);
+            if (! empty($options)) {
+                $mark = $this->user_marks->update($where, $options);
+            } elseif (isset($tags)) {
+                $mark = $this->user_marks->readComplete($where);
             }
 
             // Check if it was updated

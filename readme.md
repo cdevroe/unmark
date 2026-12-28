@@ -5,6 +5,8 @@ The open source to-do application for bookmarks.
 
 > **Notice:** Unmark is no longer actively developed or maintained. Its successor is Rinku: visit the [Rinku website](https://cdevroe.com/rinku) or view [Rinku on GitHub](https://github.com/cdevroe/rinku).
 
+> **Security update.** Self-hosted users should upgrade to [Unmark 2026.2](https://github.com/cdevroe/unmark/releases/tag/2026.2) and set `db_debug` to `FALSE` in their existing database configuration. Thank you to [Gabrio Tognozzi](https://cyberleap.it) for privately reporting both issues.
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![GitHub issues](https://img.shields.io/github/issues/cdevroe/unmark)](../../issues)
 [![GitHub pull requests](https://img.shields.io/github/issues-pr/cdevroe/unmark)](../../pulls)
